@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
+import JSZip from 'jszip';
 import '../styles/DataPreview.css';
 
 interface BankDetails {
@@ -12,14 +13,20 @@ interface BankDetails {
   bankName: string;
   ifsc: string;
   upi: string;
+  phoneNo?: string;
+  panNo?: string;
+  gstNo?: string;
 }
 
 const DEFAULT_BANK: BankDetails = {
-  accName: 'THEJAS CANVASING',
-  accNo: '50200113540016',
-  bankName: 'HDFC Bank',
-  ifsc: 'HDFC0001047',
-  upi: '9916416995',
+  accName: 'RAJENDRA PRASAD.T',
+  accNo: '41796661684',
+  bankName: 'SBI BANK',
+  ifsc: 'SBIN0040257',
+  upi: '8197968735',
+  phoneNo: '8197968735',
+  panNo: 'CJUPR3321J',
+  gstNo: '0',
 };
 
 interface Props {
@@ -81,20 +88,14 @@ const buildRows = (
     const amount = findAmountField(row);
     const miller = row['MILLER NAME'] || '';
     const buyer = row['BUYER NAME'] || '';
-    const isNidhiAgro = miller.toLowerCase().includes('nidhi agro');
-
     let commission = 0;
-    if (isNidhiAgro) {
-      commission = amount * 0.01;
-    } else if (commissionType === 'percentage') {
+    if (commissionType === 'percentage') {
       commission = amount * commissionRate;
     } else {
       commission = quantity * fixedRate;
     }
 
-    const rate = isNidhiAgro
-      ? '1%'
-      : commissionType === 'percentage'
+    const rate = commissionType === 'percentage'
       ? `${(commissionRate * 100).toFixed(2)}%`
       : `${fixedRate}`;
 
@@ -131,12 +132,12 @@ const buildMillerPDF = async (params: {
   let finalY = 40;
 
   // ── Company header ──
-  doc.setTextColor(0, 0, 255);
+  doc.setTextColor(40, 50, 90);
   doc.setFontSize(25);
   doc.setFont('helvetica', 'bold');
   doc.text(companyHeader, pageWidth / 2, finalY, { align: 'center' });
 
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(60, 60, 60);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'bold');
   doc.text(
@@ -144,7 +145,7 @@ const buildMillerPDF = async (params: {
     pageWidth / 2, finalY + 25, { align: 'center' }
   );
   doc.text(
-    `Phone: ${bank.upi} ; PAN NO: AEBPA6445G; GST NO: 29AEBPA6445G2Z0`,
+    `Phone: ${bank.phoneNo || '8197968735'} ; PAN NO: ${bank.panNo || 'CJUPR3321J'}; GST NO: ${bank.gstNo || '0'}`,
     pageWidth / 2, finalY + 45, { align: 'center' }
   );
   doc.setLineWidth(1.5);
@@ -174,7 +175,7 @@ const buildMillerPDF = async (params: {
     body: [[millerName || '-', '-']],
     theme: 'grid',
     styles: { fontSize: 10, halign: 'center' },
-    headStyles: { fillColor: [255, 193, 7], textColor: 0, halign: 'center' },
+    headStyles: { fillColor: [230, 235, 240], textColor: 0, halign: 'center' },
     margin: { left: marginX, right: marginX },
   });
   finalY = (doc as any).lastAutoTable.finalY + 20;
@@ -187,7 +188,7 @@ const buildMillerPDF = async (params: {
     styles: { fontSize: 9, halign: 'left' },
     theme: 'grid',
     margin: { left: marginX, right: marginX },
-    headStyles: { fillColor: [0, 123, 255], textColor: 255, halign: 'center' },
+    headStyles: { fillColor: [47, 54, 74], textColor: 255, halign: 'center' },
     columnStyles: {
       0: { halign: 'center' },
       3: { halign: 'center' },
@@ -222,7 +223,7 @@ const buildMillerPDF = async (params: {
     head: [['Acc Name', 'A/C No', 'Bank Name', 'IFSC', 'UPI NO']],
     body: [[bank.accName, bank.accNo, bank.bankName, bank.ifsc, bank.upi]],
     styles: { fontSize: 9, halign: 'left' },
-    headStyles: { fillColor: [76, 175, 80], textColor: 255, halign: 'center' },
+    headStyles: { fillColor: [80, 85, 95], textColor: 255, halign: 'center' },
     columnStyles: { 0: { halign: 'center' }, 1: { halign: 'center' }, 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'center' } },
     theme: 'grid',
     margin: { left: marginX, right: marginX },
@@ -286,7 +287,7 @@ const DataPreview: React.FC<Props> = ({
   userBillNo,
   userBillDate,
   periodOfBilling,
-  companyName = 'Tejas Canvassing',
+  companyName = 'PRASAD AGENCY',
   bankDetails,
   millerListForPanel,
 }) => {
@@ -352,6 +353,11 @@ const DataPreview: React.FC<Props> = ({
       bank: bankDetails ?? DEFAULT_BANK,
     });
     const safeFileName = miller.replace(/[^a-z0-9]/gi, '_').substring(0, 40);
+    
+    const pdfBlob = doc.output('blob');
+    const blobUrl = URL.createObjectURL(pdfBlob);
+    window.open(blobUrl, '_blank');
+    
     doc.save(`Bill_${String(billNo).padStart(3, '0')}_${safeFileName}.pdf`);
     setGeneratingMiller(null);
     setDoneMillers(prev => new Set(prev).add(miller));

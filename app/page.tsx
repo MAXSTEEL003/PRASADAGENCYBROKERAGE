@@ -22,7 +22,9 @@ export default function Home() {
   const [fixedRate, setFixedRate] = useState(11);
   const [calculationSide, setCalculationSide] = useState<'miller' | 'buyer'>('buyer');
   const [userBillNo, setUserBillNo] = useState('');
-  const [userBillDate, setUserBillDate] = useState('');
+  const [userBillDate, setUserBillDate] = useState(() => {
+    return new Date().toISOString().split('T')[0];
+  });
   const [isClient, setIsClient] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -32,15 +34,18 @@ export default function Home() {
   // Track if user explicitly chose a buyer to suppress auto-selection overrides
   const [buyerManuallyChosen, setBuyerManuallyChosen] = useState(false);
   // Company name — editable, persisted to localStorage
-  const [companyName, setCompanyName] = useState('Thejas Canvasing');
+  const [companyName, setCompanyName] = useState('PRASAD AGENCY');
 
   // Bank details — editable, persisted to localStorage
   const [bankDetails, setBankDetails] = useState({
-    accName: 'THEJAS CANVASING',
-    accNo: '50200113540016',
-    bankName: 'HDFC Bank',
-    ifsc: 'HDFC0001047',
-    upi: '9916416995',
+    accName: 'RAJENDRA PRASAD.T',
+    accNo: '41796661684',
+    bankName: 'SBI BANK',
+    ifsc: 'SBIN0040257',
+    upi: '8197968735',
+    phoneNo: '8197968735',
+    panNo: 'CJUPR3321J',
+    gstNo: '0',
   });
 
   // Date range filter — driven by FilterControls month/year selects
@@ -67,20 +72,20 @@ export default function Home() {
 
   useEffect(() => {
     setIsClient(true);
-    const storedName = localStorage.getItem('companyName');
+    const storedName = localStorage.getItem('companyName_v3');
     if (storedName) setCompanyName(storedName);
-    const storedBank = localStorage.getItem('bankDetails');
+    const storedBank = localStorage.getItem('bankDetails_v3');
     if (storedBank) {
       try { setBankDetails(JSON.parse(storedBank)); } catch { }
     }
   }, []);
 
   useEffect(() => {
-    if (isClient) localStorage.setItem('companyName', companyName);
+    if (isClient) localStorage.setItem('companyName_v3', companyName);
   }, [companyName, isClient]);
 
   useEffect(() => {
-    if (isClient) localStorage.setItem('bankDetails', JSON.stringify(bankDetails));
+    if (isClient) localStorage.setItem('bankDetails_v3', JSON.stringify(bankDetails));
   }, [bankDetails, isClient]);
 
   const handleDataImport = async (data: any[]) => {
@@ -243,9 +248,7 @@ export default function Home() {
       const miller = (row['MILLER NAME'] || '').toLowerCase();
       let commission = 0;
 
-      if (miller.includes('nidhi agro')) {
-        commission = amt * 0.01;
-      } else if (commissionType === 'percentage') {
+      if (commissionType === 'percentage') {
         commission = amt * commissionRate;
       } else {
         commission = qty * fixedRate;
@@ -389,7 +392,7 @@ export default function Home() {
   return (
     <main className="container">
       <header className="header">
-        <h1>TEJAS CANVASSING</h1>
+        <h1>PRASAD AGENCY</h1>
         <p>Brokerage Commission Calculator</p>
       </header>
 
@@ -459,12 +462,12 @@ export default function Home() {
                   </div>
 
                   {/* Bank details */}
-                  <p className="pdf-settings__subtitle">Bank Details</p>
+                  <p className="pdf-settings__subtitle">Bank & Company Details</p>
                   <div className="pdf-settings__bank-grid">
-                    {(['accName', 'accNo', 'bankName', 'ifsc', 'upi'] as const).map(field => (
+                    {(['accName', 'accNo', 'bankName', 'ifsc', 'upi', 'phoneNo', 'panNo', 'gstNo'] as const).map(field => (
                       <div key={field} className="pdf-settings__bank-field">
                         <label className="pdf-settings__bank-label">
-                          {field === 'accName' ? 'Acc Name' : field === 'accNo' ? 'A/C No' : field === 'bankName' ? 'Bank' : field === 'ifsc' ? 'IFSC' : 'UPI'}
+                          {field === 'accName' ? 'Acc Name' : field === 'accNo' ? 'A/C No' : field === 'bankName' ? 'Bank' : field === 'ifsc' ? 'IFSC' : field === 'upi' ? 'UPI' : field === 'phoneNo' ? 'Phone' : field === 'panNo' ? 'PAN' : 'GST'}
                         </label>
                         <input
                           type="text"

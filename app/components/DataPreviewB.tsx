@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { format } from 'date-fns';
+import JSZip from 'jszip';
 import '../styles/DataPreviewB.css';
 
 interface BankDetails {
@@ -12,14 +13,20 @@ interface BankDetails {
   bankName: string;
   ifsc: string;
   upi: string;
+  phoneNo?: string;
+  panNo?: string;
+  gstNo?: string;
 }
 
 const DEFAULT_BANK: BankDetails = {
-  accName: 'THEJAS CANVASING',
-  accNo: '50200113540016',
-  bankName: 'HDFC Bank',
-  ifsc: 'HDFC0001047',
-  upi: '9916416995',
+  accName: 'RAJENDRA PRASAD.T',
+  accNo: '41796661684',
+  bankName: 'SBI BANK',
+  ifsc: 'SBIN0040257',
+  upi: '8197968735',
+  phoneNo: '8197968735',
+  panNo: 'CJUPR3321J',
+  gstNo: '0',
 };
 
 interface Props {
@@ -82,20 +89,14 @@ const buildRows = (
     const amount = findAmountField(row);
     const buyer = row['BUYER NAME'] || '';
     const miller = row['MILLER NAME'] || '';
-    const isNidhiAgro = (miller || '').toLowerCase().includes('nidhi agro');
-
     let commission = 0;
-    if (isNidhiAgro) {
-      commission = amount * 0.01;
-    } else if (commissionType === 'percentage') {
+    if (commissionType === 'percentage') {
       commission = amount * commissionRate;
     } else {
       commission = quantity * fixedRate;
     }
 
-    const rate = isNidhiAgro
-      ? '1%'
-      : commissionType === 'percentage'
+    const rate = commissionType === 'percentage'
       ? `${(commissionRate * 100).toFixed(2)}%`
       : `${fixedRate}`;
 
@@ -144,12 +145,12 @@ const buildBuyerPDF = async (params: {
   let finalY = 40;
 
   // ── Company header ──
-  doc.setTextColor(0, 0, 255);
+  doc.setTextColor(40, 50, 90);
   doc.setFontSize(25);
   doc.setFont('helvetica', 'bold');
   doc.text(companyHeader, pageWidth / 2, finalY, { align: 'center' });
 
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(60, 60, 60);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'bold');
   doc.text(
@@ -159,7 +160,7 @@ const buildBuyerPDF = async (params: {
     { align: 'center' }
   );
   doc.text(
-    'Phone: 9916416995 ; PAN NO: AEBPA6445G; GST NO: 29AEBPA6445G2Z0',
+    `Phone: ${bank.phoneNo || '8197968735'} ; PAN NO: ${bank.panNo || 'CJUPR3321J'}; GST NO: ${bank.gstNo || '0'}`,
     pageWidth / 2,
     finalY + 45,
     { align: 'center' }
@@ -194,7 +195,7 @@ const buildBuyerPDF = async (params: {
     body: [[buyerName || '-', shopLoc || '-']],
     theme: 'grid',
     styles: { fontSize: 10, halign: 'center' },
-    headStyles: { fillColor: [255, 193, 7], textColor: 0, halign: 'center' },
+    headStyles: { fillColor: [230, 235, 240], textColor: 0, halign: 'center' },
     margin: { left: marginX, right: marginX },
   });
 
@@ -216,7 +217,7 @@ const buildBuyerPDF = async (params: {
     styles: { fontSize: 9, halign: 'left' },
     theme: 'grid',
     margin: { left: marginX, right: marginX },
-    headStyles: { fillColor: [0, 123, 255], textColor: 255, halign: 'center' },
+    headStyles: { fillColor: [47, 54, 74], textColor: 255, halign: 'center' },
     columnStyles: {
       0: { halign: 'center' },
       3: { halign: 'center' },
@@ -257,7 +258,7 @@ const buildBuyerPDF = async (params: {
     head: [['Acc Name', 'A/C No', 'Bank Name', 'IFSC', 'UPI NO']],
     body: [[bank.accName, bank.accNo, bank.bankName, bank.ifsc, bank.upi]],
     styles: { fontSize: 9, halign: 'left' },
-    headStyles: { fillColor: [76, 175, 80], textColor: 255, halign: 'center' },
+    headStyles: { fillColor: [80, 85, 95], textColor: 255, halign: 'center' },
     columnStyles: {
       0: { halign: 'center' },
       1: { halign: 'center' },
@@ -337,7 +338,7 @@ const DataPreviewBuyerSide: React.FC<Props> = ({
   periodOfBilling,
   onPeriodOfBillingChange,
   selectedShopLoc,
-  companyName = 'Thejas Canvasing',
+  companyName = 'PRASAD AGENCY',
   bankDetails,
   buyerListForPanel,
 }) => {
@@ -399,6 +400,10 @@ const DataPreviewBuyerSide: React.FC<Props> = ({
         ? selectedBuyer.replace(/[^a-z0-9]/gi, '_')
         : 'AllBuyers';
 
+    const pdfBlob = doc.output('blob');
+    const blobUrl = URL.createObjectURL(pdfBlob);
+    window.open(blobUrl, '_blank');
+
     doc.save(`${safeBuyer}.pdf`);
   };
 
@@ -420,6 +425,11 @@ const DataPreviewBuyerSide: React.FC<Props> = ({
       bank: bankDetails ?? DEFAULT_BANK,
     });
     const safeFileName = buyer.replace(/[^a-z0-9]/gi, '_').substring(0, 40);
+    
+    const pdfBlob = doc.output('blob');
+    const blobUrl = URL.createObjectURL(pdfBlob);
+    window.open(blobUrl, '_blank');
+    
     doc.save(`Bill_${String(billNo).padStart(3, '0')}_${safeFileName}.pdf`);
     setGeneratingBuyer(null);
     setDoneBuyers(prev => new Set(prev).add(buyer));
@@ -437,13 +447,57 @@ const DataPreviewBuyerSide: React.FC<Props> = ({
     if (pdfLoading) return;
     setPdfLoading(true);
     setDoneBuyers(new Set());
-    for (const { buyer, billNo, rows } of buyerList) {
-      setPdfProgress(`Generating ${billNo}/${buyerList.length}: ${buyer}`);
-      await generateOneBuyer(buyer, billNo, buildRows(rows, commissionType, commissionRate, fixedRate));
-      await new Promise(res => setTimeout(res, 300));
+    
+    try {
+      const zip = new JSZip();
+      
+      for (const { buyer, billNo, rows } of buyerList) {
+        setPdfProgress(`Generating ${billNo}/${buyerList.length}: ${buyer}`);
+        setGeneratingBuyer(buyer);
+        
+        const buyerRows = buildRows(rows, commissionType, commissionRate, fixedRate);
+        const buyerQty = buyerRows.reduce((s, r) => s + r.quantity, 0);
+        const buyerComm = buyerRows.reduce((s, r) => s + parseFloat(r.commission), 0);
+        
+        const doc = await buildBuyerPDF({
+          companyHeader: companyName,
+          billNo,
+          billDate: userBillDate,
+          periodOfBilling,
+          buyerName: buyer,
+          shopLoc: selectedShopLoc,
+          rows: buyerRows,
+          totalQuantity: buyerQty,
+          totalCommission: buyerComm,
+          bank: bankDetails ?? DEFAULT_BANK,
+        });
+        
+        const safeFileName = buyer.replace(/[^a-z0-9]/gi, '_').substring(0, 40);
+        const pdfBlob = doc.output('blob');
+        zip.file(`Bill_${String(billNo).padStart(3, '0')}_${safeFileName}.pdf`, pdfBlob);
+        
+        setGeneratingBuyer(null);
+        setDoneBuyers(prev => new Set(prev).add(buyer));
+        await new Promise(res => setTimeout(res, 100)); // yield to UI
+      }
+      
+      setPdfProgress('Zipping all files...');
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(zipBlob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `Brokerage_Bills_BuyerSide_${format(new Date(), 'dd-MM-yyyy')}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      
+      setPdfProgress(`✅ Done — ${buyerList.length} PDF${buyerList.length !== 1 ? 's' : ''} generated and zipped!`);
+    } catch (err) {
+      console.error(err);
+      setPdfProgress('❌ Error generating ZIP. Please check console.');
+    } finally {
+      setPdfLoading(false);
     }
-    setPdfLoading(false);
-    setPdfProgress(`✅ Done — ${buyerList.length} PDF${buyerList.length !== 1 ? 's' : ''} generated`);
   };
 
   return (
@@ -530,13 +584,12 @@ const DataPreviewBuyerSide: React.FC<Props> = ({
                   background: isDone
                     ? 'rgba(16,185,129,0.08)'
                     : isGenerating
-                    ? 'rgba(59,130,246,0.12)'
-                    : 'var(--card-background,#1e293b)',
-                  border: `1px solid ${
-                    isDone ? 'rgba(16,185,129,0.25)'
-                    : isGenerating ? 'rgba(59,130,246,0.3)'
-                    : 'rgba(255,255,255,0.06)'
-                  }`,
+                      ? 'rgba(59,130,246,0.12)'
+                      : 'var(--card-background,#1e293b)',
+                  border: `1px solid ${isDone ? 'rgba(16,185,129,0.25)'
+                      : isGenerating ? 'rgba(59,130,246,0.3)'
+                        : 'rgba(255,255,255,0.06)'
+                    }`,
                   transition: 'all 0.2s',
                 }}>
                   {/* Bill number badge */}

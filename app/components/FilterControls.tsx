@@ -262,41 +262,45 @@ const FilterControls: React.FC<Props> = ({
           </select>
         </label>
 
-        <label>
-          Bill No:
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontWeight: 600, color: 'var(--text-primary)', flex: 1, minWidth: '200px' }}>
+          <span>Bill No:</span>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button
               type="button"
+              className="btn btn-secondary"
               onClick={() => {
                 const n = parseInt(billNumber, 10);
                 const next = isNaN(n) ? 0 : Math.max(0, n - 1);
                 onBillNumberChange(String(next));
               }}
-              style={{ padding: '2px 8px' }}
+              style={{ width: '40px', padding: '0.5rem', display: 'flex', justifyContent: 'center', fontWeight: 'bold' }}
               disabled={billNumber !== '' && !isNaN(parseInt(billNumber,10)) && parseInt(billNumber,10) <= 0}
               title="Decrease bill number"
-            >-
+            >
+              -
             </button>
             <input
               type="text"
               value={billNumber}
               onChange={e => onBillNumberChange(e.target.value)}
-              style={{ width: 90, textAlign: 'center' }}
+              style={{ width: '90px', textAlign: 'center' }}
               placeholder="0"
             />
             <button
               type="button"
+              className="btn btn-secondary"
               onClick={() => {
                 const n = parseInt(billNumber, 10);
                 const base = isNaN(n) ? 0 : n;
                 onBillNumberChange(String(base + 1));
               }}
-              style={{ padding: '2px 8px' }}
+              style={{ width: '40px', padding: '0.5rem', display: 'flex', justifyContent: 'center', fontWeight: 'bold' }}
               title="Increase bill number"
-            >+
+            >
+              +
             </button>
           </div>
-        </label>
+        </div>
 
         <label>
           Bill Date:
