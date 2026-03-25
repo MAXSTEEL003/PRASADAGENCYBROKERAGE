@@ -150,22 +150,19 @@ const buildBuyerPDF = async (params: {
   doc.setFont('helvetica', 'bold');
   doc.text(companyHeader, pageWidth / 2, finalY, { align: 'center' });
 
-  doc.setFontSize(13);
-  doc.text('(RAJENDRA PRASAD.T)', pageWidth / 2, finalY + 15, { align: 'center' });
-
   doc.setTextColor(60, 60, 60);
   doc.setFontSize(10);
   doc.setFont('helvetica', 'bold');
   doc.text(
     'No. 123, 1st Floor, 4th main Road, Yeshwanthpur,APMC Yard,Bengaluru - 560022',
     pageWidth / 2,
-    finalY + 30,
+    finalY + 25,
     { align: 'center' }
   );
   doc.text(
     `Phone: ${bank.phoneNo || '8197968735'} ; PAN NO: ${bank.panNo || 'CJUPR3321J'}; GST NO: ${bank.gstNo || '0'}`,
     pageWidth / 2,
-    finalY + 46,
+    finalY + 45,
     { align: 'center' }
   );
 
