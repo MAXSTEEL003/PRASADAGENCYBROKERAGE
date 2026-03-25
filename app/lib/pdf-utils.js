@@ -71,23 +71,27 @@ export async function exportToPDF(data, summaryData, companyDetails, title = 'Br
     doc.setFont('helvetica', 'bold');
     doc.text(companyDetails.name.toUpperCase(), 14, 20);
     
+    // Add sub-header name
+    doc.setFontSize(13);
+    doc.text('(RAJENDRA PRASAD.T)', 14, 27);
+    
     // Add company address
     doc.setFontSize(10);
     doc.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
     doc.setFont('helvetica', 'normal');
-    doc.text(companyDetails.address, 14, 28);
-    doc.text(`Phone: ${companyDetails.phone} | Email: ${companyDetails.email}`, 14, 34);
+    doc.text(companyDetails.address, 14, 35);
+    doc.text(`Phone: ${companyDetails.phone} | Email: ${companyDetails.email}`, 14, 40);
     
     // Add horizontal line
     doc.setDrawColor(220, 220, 220);
     doc.setLineWidth(0.5);
-    doc.line(14, 38, 196, 38);
+    doc.line(14, 45, 196, 45);
     
     // Add title
     doc.setFontSize(16);
     doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
     doc.setFont('helvetica', 'bold');
-    doc.text(title.toUpperCase(), 14, 48);
+    doc.text(title.toUpperCase(), 14, 53);
     
     // Add date
     const date = new Date().toLocaleDateString('en-IN', {
@@ -98,18 +102,18 @@ export async function exportToPDF(data, summaryData, companyDetails, title = 'Br
     doc.setFontSize(9);
     doc.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
     doc.setFont('helvetica', 'normal');
-    doc.text(`Generated on: ${date}`, 14, 54);
+    doc.text(`Generated on: ${date}`, 14, 59);
     
     // Add filter information
     doc.setFontSize(11);
     doc.setTextColor(textColor[0], textColor[1], textColor[2]);
     doc.setFont('helvetica', 'bold');
-    doc.text('Report Filters:', 14, 62);
+    doc.text('Report Filters:', 14, 69);
     
     doc.setFontSize(10);
     doc.setFont('helvetica', 'normal');
-    doc.text(`Miller: ${summaryData.selectedMiller}`, 14, 68);
-    doc.text(`Buyer: ${summaryData.selectedBuyer}`, 14, 74);
+    doc.text(`Miller: ${summaryData.selectedMiller}`, 14, 75);
+    doc.text(`Buyer: ${summaryData.selectedBuyer}`, 14, 80);
     
     // Format commission rate display
     const commissionRateDisplay = summaryData.commissionType === 'percentage' 
@@ -124,7 +128,7 @@ export async function exportToPDF(data, summaryData, companyDetails, title = 'Br
     
     // Add summary table
     doc.autoTable({
-      startY: 80,
+      startY: 88,
       head: [['Metric', 'Value']],
       body: [
         ['Total Transactions', summaryData.transactions],
